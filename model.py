@@ -52,8 +52,16 @@ def append_column(X, col):
     # TODO: Horizontally append one 1-D feature column onto a design matrix.
     return np.column_stack([X, col]) # or reshape to -1, 1 then hstack / concatenate
 
-# Step 6 - one_hot_encode (not yet solved)
-# TODO: implement
+# Step 6 - one_hot_encode
+def one_hot_encode(labels):
+    # TODO: Convert a 1-D array of categorical labels into a dense binary one-hot matrix.
+    labels = np.asarray(labels) # 1d numpy arr
+    uniques = np.unique(labels) 
+
+    # N = len(labels)
+    # C = len(uniques) 
+    mask = labels[:, None] == uniques[None, :] # already (N, C) so don't need to directly allocate
+    return mask.astype(float) # numeric not bool
 
 # Step 7 - fit_standardizer (not yet solved)
 # TODO: implement
