@@ -63,8 +63,13 @@ def one_hot_encode(labels):
     mask = labels[:, None] == uniques[None, :] # already (N, C) so don't need to directly allocate
     return mask.astype(float) # numeric not bool
 
-# Step 7 - fit_standardizer (not yet solved)
-# TODO: implement
+# Step 7 - fit_standardizer
+def fit_standardizer(X):
+    # TODO: Compute per-column mean and std used to standardize features...
+    mean = np.mean(X, axis = 0) # mean vec of length F
+    std = np.std(X, axis = 0) # reduce same way for std
+    std = np.where(std == 0, 1.0, std) # if 0, overwrite w/ 1.0 
+    return (mean, std)
 
 # Step 8 - apply_standardizer (not yet solved)
 # TODO: implement
