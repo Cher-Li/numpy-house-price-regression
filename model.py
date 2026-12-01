@@ -83,8 +83,13 @@ def add_bias_column(X):
     ones = np.ones((N, 1)) # or np.ones(N) 
     return np.hstack([ones, X]) # or concat w/ axis = 1
 
-# Step 10 - make_shuffled_indices (not yet solved)
-# TODO: implement
+# Step 10 - make_shuffled_indices
+def make_shuffled_indices(n_samples, seed):
+    # TODO: Create a reproducibly shuffled permutation of row indices.
+    indices = np.arange(n_samples)
+    rng = np.random.RandomState(seed) # *
+    rng.shuffle(indices)
+    return indices
 
 # Step 11 - partition_indices (not yet solved)
 # TODO: implement
