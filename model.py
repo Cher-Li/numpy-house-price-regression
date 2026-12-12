@@ -193,19 +193,8 @@ def assemble_feature_matrix(X_num, ratio_num_idx, ratio_den_idx, cat_labels=None
     numerator, denominator = X_num[:, ratio_num_idx], X_num[:, ratio_den_idx]
     ratio = make_ratio_feature(numerator, denominator, eps=1e-8)
     final = append_column(X_num, ratio)
-    # if cat_labels is not None:
-    #     final = np.hstack([final, one_hot_encode(cat_labels)])
-
     if cat_labels is not None:
-        encoded = np.asarray(one_hot_encode(cat_labels), dtype=float)
-        if encoded.ndim == 1:
-            encoded = encoded.reshape(-1, 1)
-        # * 
-        if drop_first and encoded.shape[1] > 1:
-            encoded = encoded[:, 1:]
-        final = np.hstack([final, encoded])
-
-    
+        final = np.hstack([final, one_hot_encode(cat_labels)])
     return final
 
 # Step 21 - make_train_val_test
@@ -258,10 +247,17 @@ def house_price_pipeline(X, y, ratio_num_idx, ratio_den_idx, cat_labels=None, tr
     # TODO: Run full clean->featurize->split->standardize->OLS->evaluate pipeline...
     X_clean = prepare_cleaned_features(X, iqr_k = iqr_k)
     X_feat = assemble_feature_matrix(X_clean, ratio_num_idx, ratio_den_idx, cat_labels = cat_labels)
-    
+
+    print("X_clean:", X_clean.shape)
+    print("X_feat:", X_feat.shape)
+    if cat_labels is not None:
+        print("cat_labels one-hot:", one_hot_encode(cat_labels).shape)
+
     splits = make_train_val_test(X_feat, y, train_ratio, val_ratio, seed)
     std_splits, _, _ = standardize_and_add_bias(splits)
+    print("after standardize_and_add_bias:", std_splits["X_train"].shape)
     
+    # print("X_train shape:", std_splits["X_train"].shape)
     theta = ols_fit(std_splits['X_train'], std_splits['y_train'])
     
     # * 
