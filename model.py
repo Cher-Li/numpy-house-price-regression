@@ -107,9 +107,14 @@ def subset_xy(X, y, indices):
 # Step 13 - ols_fit
 def ols_fit(X, y):
     # TODO: return the ordinary-least-squares weight vector for a linear model.
-    A = X.T @ X # shape (D, D)
-    b = X.T @ y # (D,)
-    theta = np.linalg.solve(A, b) # linalg.inv(A) @ b less stable
+    # A = X.T @ X # shape (D, D)
+    # b = X.T @ y # (D,)
+    # theta = np.linalg.solve(A, b) # linalg.inv(A) @ b less stable
+    # return theta
+
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=float)
+    theta, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
     return theta
 
 # Step 14 - ols_predict
@@ -183,13 +188,23 @@ def prepare_cleaned_features(X, iqr_k=1.5):
 # Step 20 - assemble_feature_matrix
 import numpy as np
 
-def assemble_feature_matrix(X_num, ratio_num_idx, ratio_den_idx, cat_labels=None):
+def assemble_feature_matrix(X_num, ratio_num_idx, ratio_den_idx, cat_labels=None, drop_first=True):
     # TODO: build an extended feature matrix by appending a derived ratio...
     numerator, denominator = X_num[:, ratio_num_idx], X_num[:, ratio_den_idx]
     ratio = make_ratio_feature(numerator, denominator, eps=1e-8)
     final = append_column(X_num, ratio)
+    # if cat_labels is not None:
+    #     final = np.hstack([final, one_hot_encode(cat_labels)])
+
     if cat_labels is not None:
-        final = np.hstack([final, one_hot_encode(cat_labels)])
+        encoded = np.asarray(one_hot_encode(cat_labels), dtype=float)
+        if encoded.ndim == 1:
+            encoded = encoded.reshape(-1, 1)
+        # * 
+        if drop_first and encoded.shape[1] > 1:
+            encoded = encoded[:, 1:]
+        final = np.hstack([final, encoded])
+
     
     return final
 
@@ -238,6 +253,31 @@ def evaluate_predictions(y_true, y_pred):
 
     return {'mae' : mae, 'rmse' : rmse, 'r2' : r2, 'residual_summary': summary}
 
-# Step 24 - house_price_pipeline (not yet solved)
-# TODO: implement
+# Step 24 - house_price_pipeline
+def house_price_pipeline(X, y, ratio_num_idx, ratio_den_idx, cat_labels=None, train_ratio=0.7, val_ratio=0.15, seed=42, iqr_k=1.5):
+    # TODO: Run full clean->featurize->split->standardize->OLS->evaluate pipeline...
+    X_clean = prepare_cleaned_features(X, iqr_k = iqr_k)
+    X_feat = assemble_feature_matrix(X_clean, ratio_num_idx, ratio_den_idx, cat_labels = cat_labels)
+    
+    splits = make_train_val_test(X_feat, y, train_ratio, val_ratio, seed)
+    std_splits, _, _ = standardize_and_add_bias(splits)
+    
+    theta = ols_fit(std_splits['X_train'], std_splits['y_train'])
+    
+    # * 
+    y_val = std_splits['y_val']
+    y_val_pred = ols_predict(std_splits['X_val'], theta)
+    val_metrics = evaluate_predictions(y_val, y_val_pred)
+    
+    y_test = std_splits['y_test']
+    y_test_pred = ols_predict(std_splits['X_test'], theta)
+    test_metrics = evaluate_predictions(y_test, y_test_pred)
+
+    return {
+        "theta": theta,
+        "y_test": y_test,
+        "y_test_pred": y_test_pred,
+        "test_metrics": test_metrics,
+        "val_metrics": val_metrics
+    }
 
