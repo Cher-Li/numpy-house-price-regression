@@ -248,14 +248,14 @@ def house_price_pipeline(X, y, ratio_num_idx, ratio_den_idx, cat_labels=None, tr
     X_clean = prepare_cleaned_features(X, iqr_k = iqr_k)
     X_feat = assemble_feature_matrix(X_clean, ratio_num_idx, ratio_den_idx, cat_labels = cat_labels)
 
-    print("X_clean:", X_clean.shape)
-    print("X_feat:", X_feat.shape)
-    if cat_labels is not None:
-        print("cat_labels one-hot:", one_hot_encode(cat_labels).shape)
+    # print("X_clean:", X_clean.shape)
+    # print("X_feat:", X_feat.shape)
+    # if cat_labels is not None:
+    #     print("cat_labels one-hot:", one_hot_encode(cat_labels).shape)
 
     splits = make_train_val_test(X_feat, y, train_ratio, val_ratio, seed)
     std_splits, _, _ = standardize_and_add_bias(splits)
-    print("after standardize_and_add_bias:", std_splits["X_train"].shape)
+    # print("after standardize_and_add_bias:", std_splits["X_train"].shape)
     
     # print("X_train shape:", std_splits["X_train"].shape)
     theta = ols_fit(std_splits['X_train'], std_splits['y_train'])
